@@ -1,0 +1,400 @@
+{% extends "basic.html" %}
+
+
+{% block title %}
+
+    FITFORGE | {{ product.name }}
+
+{% endblock %}
+
+
+{% block content %}
+
+
+     {% comment %} PRODUCT DETAIL {% endcomment %}
+
+
+<section class="product-detail section">
+
+
+    <!-- GALLERY -->
+
+    <div class="pd-gallery">
+
+        <div class="pd-main-image">
+
+            {% with image=product.images.first %}
+
+                {% if image %}
+
+                    <img
+                        id="pd-main-img"
+                        src="{{ image.image.url }}"
+                        alt="{{ product.name }}"
+                    >
+
+                {% else %}
+
+                    <img
+                        id="pd-main-img"
+                        src="/static/images/no-image.jpg"
+                        alt="No image"
+                    >
+
+                {% endif %}
+
+            {% endwith %}
+
+        </div>
+
+
+        {% if product.images.all|length > 1 %}
+
+        <div class="pd-thumbs">
+
+            {% for image in product.images.all %}
+
+                <button
+                    type="button"
+                    class="pd-thumb {% if forloop.first %}active{% endif %}"
+                >
+
+                    <img
+                        src="{{ image.image.url }}"
+                        alt="{{ product.name }} thumbnail {{ forloop.counter }}"
+                    >
+
+                </button>
+
+            {% endfor %}
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+
+    <!-- INFO -->
+
+    <div class="pd-info">
+
+        {% if product.gender %}
+
+            <p class="eyebrow">
+                {{ product.get_gender_display }}'S WEAR
+            </p>
+
+        {% endif %}
+
+
+        <h1>
+            {{ product.name }}
+        </h1>
+
+
+        {% if product.discount > 0 %}
+
+            <p class="price-box pd-price">
+
+                <span class="price">
+                    ₹{{ product.final_price }}
+                </span>
+
+                <span>
+                    <s>₹{{ product.price }}</s>
+                </span>
+
+                <span>
+                    ({{ product.discount }}% off)
+                </span>
+
+            </p>
+
+        {% else %}
+
+            <p class="pd-price">
+                ₹{{ product.price }}
+            </p>
+
+        {% endif %}
+
+
+        <p class="pd-description">
+            {{ product.description }}
+        </p>
+
+
+        <div class="pd-meta">
+
+            {% if product.size %}
+
+                <div class="pd-meta-row">
+
+                    <span class="pd-meta-label">
+                        SIZE
+                    </span>
+
+                    <span class="pd-chip">
+                        {{ product.size }}
+                    </span>
+
+                </div>
+
+            {% endif %}
+
+
+            {% if product.color %}
+
+                <div class="pd-meta-row">
+
+                    <span class="pd-meta-label">
+                        COLOR
+                    </span>
+
+                    <span class="pd-chip">
+                        {{ product.color }}
+                    </span>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+         <div class="pd-extra">
+
+            <p>
+                SKU: {{ product.sku|default:"—" }}
+            </p>
+
+            <p>
+                {{ product.quantity }} in stock
+            </p>
+
+        </div>
+
+        <div class="pd-actions">
+
+            <div class="pd-qty">
+
+                <button
+                    type="button"
+                    class="pd-qty-btn"
+                    data-step="dec"
+                >
+                    −
+                </button>
+
+                <input
+                    type="number"
+                    class="pd-qty-input"
+                    value="1"
+                    min="1"
+                    max="{{ product.quantity }}"
+                >
+
+                <button
+                    type="button"
+                    class="pd-qty-btn"
+                    data-step="inc"
+                >
+                    +
+                </button>
+
+            </div>
+
+
+            {% if product.quantity > 0 %}
+
+                <button
+                    type="button"
+                    class="btn btn-black pd-add-btn"
+                >
+                    ADD TO CART
+                </button>
+
+            {% else %}
+
+                <button
+                    type="button"
+                    class="btn btn-black pd-add-btn"
+                    disabled
+                >
+                    OUT OF STOCK
+                </button>
+
+            {% endif %}
+
+
+            <button
+                type="button"
+                class="pd-wishlist-btn"
+            >
+                ♡
+            </button>
+
+        </div>
+
+
+       
+
+    </div>
+
+
+</section>
+
+
+
+<!-- =========================
+     YOU MAY ALSO LIKE
+========================== -->
+
+{% if related_products %}
+
+<section class="products-section section">
+
+
+    <div class="section-header">
+
+        <h2>
+            YOU MAY ALSO LIKE
+        </h2>
+
+    </div>
+
+
+    <div class="product-grid">
+
+        {% for product in related_products %}
+
+        <div class="product-card">
+
+            <div class="product-image">
+
+                {% if product.is_new %}
+                    <span class="product-badge">
+                        NEW
+                    </span>
+                {% endif %}
+
+                <button class="wishlist">
+                    ♡
+                </button>
+
+                {% with image=product.images.first %}
+
+                    {% if image %}
+
+                        <img
+                            src="{{ image.image.url }}"
+                            alt="{{ product.name }}"
+                        >
+
+                    {% else %}
+
+                        <img
+                            src="/static/images/no-image.jpg"
+                            alt="No image"
+                        >
+
+                    {% endif %}
+
+                {% endwith %}
+
+            </div>
+
+            <div class="product-info">
+
+                <h3>
+                    {{ product.name }}
+                </h3>
+
+                {% if product.discount > 0 %}
+                   <p class="price-box">
+                    <span class="price">
+                        ₹{{ product.final_price }}
+                    </span>
+                    <span>
+                        <s>₹{{ product.price }}</s>
+                    </span>
+                    <span>
+                        ({{ product.discount }}% off)
+                    </span>
+                </p>
+                {% else %}
+                    <p>
+                        ₹{{ product.price }}
+                    </p>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+</section>
+
+{% endif %}
+
+
+
+<script>
+
+    document.addEventListener('DOMContentLoaded', function () {
+
+
+        // THUMBNAIL SWITCH
+
+        document.querySelectorAll('.pd-thumb').forEach(function (thumb) {
+
+            thumb.addEventListener('click', function () {
+
+                var newSrc = thumb.querySelector('img').src;
+
+                document.getElementById('pd-main-img').src = newSrc;
+
+                document.querySelectorAll('.pd-thumb').forEach(function (t) {
+                    t.classList.remove('active');
+                });
+
+                thumb.classList.add('active');
+
+            });
+
+        });
+
+
+        // QUANTITY STEPPER
+
+        var qtyInput = document.querySelector('.pd-qty-input');
+
+        document.querySelectorAll('.pd-qty-btn').forEach(function (btn) {
+
+            btn.addEventListener('click', function () {
+
+                var step = btn.dataset.step === 'inc' ? 1 : -1;
+
+                var max = parseInt(qtyInput.max, 10) || 999;
+                var value = parseInt(qtyInput.value, 10) || 1;
+
+                value = Math.min(max, Math.max(1, value + step));
+
+                qtyInput.value = value;
+
+            });
+
+        });
+
+
+    });
+
+</script>
+
+
+{% endblock %}

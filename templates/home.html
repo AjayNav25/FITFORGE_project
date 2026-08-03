@@ -1,0 +1,454 @@
+{% extends "basic.html" %}
+
+
+{% block title %}
+
+    FITFORGE | Home
+
+{% endblock %}
+
+
+{% block content %}
+
+
+
+
+<section class="hero">
+
+    <div class="hero-content">
+
+
+        <p class="hero-small-title">
+
+            NEW SEASON COLLECTION
+
+        </p>
+
+
+        <h1>
+
+            TRAIN HARD.<br>
+
+            LOOK STRONG.
+
+        </h1>
+
+
+        <p class="hero-description">
+
+            Premium performance wear designed
+            for your strongest moments.
+
+        </p>
+
+
+        <div class="hero-buttons">
+
+
+            <a
+                href="#"
+                class="btn btn-primary"
+            >
+
+                SHOP MEN
+
+            </a>
+
+
+            <a
+                href="#"
+                class="btn btn-secondary"
+            >
+
+                SHOP WOMEN
+
+            </a>
+
+
+        </div>
+
+
+    </div>
+
+</section>
+
+
+
+<!-- =========================
+     SHOP BY CATEGORY
+========================== -->
+
+<section class="categories section">
+
+
+    <div class="section-header">
+
+
+        <h2>
+
+            SHOP BY CATEGORY
+
+        </h2>
+
+
+        <a href="#">
+
+            VIEW ALL →
+
+        </a>
+
+
+    </div>
+
+
+
+    <div class="category-grid">
+
+
+        <a
+            href="#"
+            class="category-card category-men"
+        >
+
+            <div class="category-overlay">
+
+                <h3>
+                    MEN
+                </h3>
+
+                <span>
+                    SHOP NOW →
+                </span>
+
+            </div>
+
+        </a>
+
+
+
+        <a
+            href="#"
+            class="category-card category-women"
+        >
+
+            <div class="category-overlay">
+
+                <h3>
+                    WOMEN
+                </h3>
+
+                <span>
+                    SHOP NOW →
+                </span>
+
+            </div>
+
+        </a>
+
+
+
+        <a
+            href="#"
+            class="category-card category-accessories"
+        >
+
+            <div class="category-overlay">
+
+                <h3>
+                    ACCESSORIES
+                </h3>
+
+                <span>
+                    SHOP NOW →
+                </span>
+
+            </div>
+
+        </a>
+
+
+    </div>
+
+
+</section>
+
+
+
+<!-- =========================
+     NEW ARRIVALS
+========================== -->
+
+<section class="products-section section">
+
+
+    <div class="section-header">
+
+
+        <h2>
+
+            NEW ARRIVALS
+
+        </h2>
+
+
+        <a href="#">
+
+            VIEW ALL →
+
+        </a>
+
+
+    </div>
+
+
+<div class="product-grid">
+
+    {% for product in products %}
+
+    <div class="product-card">
+        <a href="{% url 'Product_get' product.id %}">
+            <div class="product-image">
+
+                {% if product.is_new %}
+                    <span class="product-badge">
+                        NEW
+                    </span>
+                {% endif %}
+
+                <button class="wishlist">
+                    ♡
+                </button>
+
+                {% with image=product.images.first %}
+
+                    {% if image %}
+                        
+                        <img
+                            src="{{ image.image.url }}"
+                            alt="{{ product.name }}"
+                        >
+
+                    {% else %}
+
+                        <img
+                            src="/static/images/no-image.jpg"
+                            alt="No image"
+                        >
+
+                    {% endif %}
+
+                {% endwith %}
+
+            </div>
+        </a>
+        <div class="product-info">
+
+            <h3>
+                {{ product.name }}
+            </h3>
+            
+            {% if product.discount > 0 %}
+               <p class="price-box">
+                <span class="price">
+                    ₹{{ product.final_price }}
+                </span>
+                <span>
+                    <s>₹{{ product.price }}</s>
+                </span>
+                <span>
+                    ({{ product.discount }}% off)
+                </span>
+            </p>
+            {% else %}
+                <p>
+                    ₹{{ product.price }}
+                </p>
+            {% endif %}
+            {%if product.size %}
+                <p>
+                    Size:{{product.size}}
+                </p>
+            {%endif%}
+            {%if product.color %}
+                <p>
+                    Color:{{product.color}}
+                </p>
+            {%endif%}
+        </div>
+
+    </div>
+
+    {% empty %}
+
+        <p>
+            No products available.
+        </p>
+
+    {% endfor %}
+
+</div>
+</section>
+
+
+
+<!-- =========================
+     PROMO BANNER
+========================== -->
+
+<section class="promo-banner">
+
+
+    <div class="promo-content">
+
+
+        <p>
+
+            BUILT FOR EVERY REP
+
+        </p>
+
+
+        <h2>
+
+            PERFORMANCE<br>
+
+            WITHOUT LIMITS.
+
+        </h2>
+
+
+        <a
+            href="#"
+            class="btn btn-white"
+        >
+
+            EXPLORE COLLECTION
+
+        </a>
+
+
+    </div>
+
+
+</section>
+
+
+
+<!-- =========================
+     BRAND STORY
+========================== -->
+
+<section class="brand-story">
+
+
+    <div class="story-image">
+
+
+        <img
+            src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48"
+            alt="Fitness Training"
+        >
+
+
+    </div>
+
+
+
+    <div class="story-content">
+
+
+        <p class="eyebrow">
+
+            OUR MISSION
+
+        </p>
+
+
+        <h2>
+
+            BUILT FOR THOSE<br>
+
+            WHO NEVER STOP.
+
+        </h2>
+
+
+        <p>
+
+            We create high-performance apparel
+            for people who push their limits
+            every single day.
+
+        </p>
+
+
+        <a
+            href="#"
+            class="text-link"
+        >
+
+            OUR STORY →
+
+        </a>
+
+
+    </div>
+
+
+</section>
+
+
+
+<!-- =========================
+     NEWSLETTER
+========================== -->
+
+<section class="newsletter">
+
+
+    <div class="newsletter-content">
+
+
+        <h2>
+
+            JOIN THE MOVEMENT
+
+        </h2>
+
+
+        <p>
+
+            Get 10% off your first order and
+            receive exclusive product drops
+            and offers.
+
+        </p>
+
+
+        <form class="newsletter-form">
+
+
+            <input
+                type="email"
+                placeholder="Enter your email address"
+                required
+            >
+
+
+            <button type="submit">
+
+                JOIN NOW
+
+            </button>
+
+
+        </form>
+
+
+    </div>
+
+
+</section>
+
+
+{% endblock %}

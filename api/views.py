@@ -1,0 +1,214 @@
+from django.shortcuts import render , get_object_or_404
+
+# Create your views here.
+
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from rest_framework import status
+from .models import Product,ProductImage,ProductCollection
+from .serializers import ProductSerializer
+
+
+@api_view(['POST'])
+def Product_create(request):
+
+    serializer = ProductSerializer(data=request.data)
+
+    if serializer.is_valid():
+
+        product = serializer.save()
+
+        # Get uploaded images (returns [] if none)
+        images = request.FILES.getlist('images')
+
+        # Save images only if they exist
+        if images:
+            for image in images:
+                ProductImage.objects.create(
+                    product=product,
+                    image=image,
+                    
+
+                )
+
+        return Response({
+            "status": True,
+            "message": "Product created successfully",
+            "data": serializer.data
+        }, status=status.HTTP_201_CREATED)
+
+    return Response({
+        "status": False,
+        "message": "Product not created",
+        "errors": serializer.errors
+    }, status=status.HTTP_400_BAD_REQUEST)
+
+@api_view(['GET'])
+def Product_getall(request):
+    try:
+        products = Product.objects.all()
+        print("1111")
+
+        if(not products.exists()):
+            return Response({
+                "success":False,
+                "message":"Not Products found"
+            },
+            status=status.HTTP_404_NOT_FOUND
+            )
+        serializer = ProductSerializer(products,many=True)
+        
+
+        return Response(
+            {
+                "success":True,
+                "message":"Products fetched successfully",
+                "data":serializer.data
+            },
+            status=status.HTTP_200_OK
+        )
+    
+    except Exception as e:
+        return Response(
+            {
+                "success":False,
+                "message":"Internal server error",
+                "error":str(e)
+            },
+            status=status.HTTP_500
+        )
+
+
+@api_view(['PUT'])
+def Product_update(request):
+    product_id = request.data.get('id')
+    #print(f"Product_id {product_id}")
+
+    if(not product_id):
+        return Response(
+            {
+                "success":False,
+                "message":"Product ID is required"
+            },
+            status=status.HTTP_400_BAD_REQUEST
+        )
+    try:
+        product = Product.objects.get(id=product_id)
+        print(product)
+        
+        serializer = ProductSerializer(
+            product,
+            data=request.data,
+            partial=True
+            )
+
+        if(serializer.is_valid()):
+            serializer.save()
+            return Response(
+                {
+                    "success":True,
+                    "message":"Product Update successfully",
+                    "data":serializer.data
+                },
+                status=status.HTTP_200_OK
+            )
+
+        return Response(
+            {
+                "success": False,
+                "errors": serializer.errors
+            },
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    except Product.DoesNotExist:
+        return Response(
+            {
+                "success":False,
+                "message":"Product Does not Exits"
+            },
+            status=status.HTTP_404_NOT_FOUND
+        )
+    except Exception as e:
+        return Response(
+            {
+                "success":True,
+                "message":"Internal server Error",
+                "error":str(e)
+            }
+        )
+
+@api_view(['DELETE'])
+def Product_delete(request,pk):
+    try:
+        product = Product.objects.get(id=pk)
+
+        product.delete()
+        return Response(
+            {
+                "sucsess":True,
+                "message":"Product Delete successfully",
+
+            },
+            status=status.HTTP_200_OK
+        )
+    except Product.DoesNotExist:
+        return Response(
+            {
+                "success":False,
+                "message":"Product Does Not exits"
+            },status=status.HTTP_404_NOT_FOUND
+        )
+
+    except Exception as e:
+        return Response(
+            {
+                "success":False,
+                "message":"Internal Server Error",
+                "error":str(e)
+            },
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR
+        )
+
+
+@api_view(['GET'])
+def Product_get(request,pk):
+    try:
+        product = Product.objects.get(id=pk)
+        #print(product)
+        product.final_price = product.price - (product.price * product.discount / 100)
+        serializer = ProductSerializer(product)
+
+        # return Response(
+        #     {
+        #         "success":True,
+        #         "message":"Product fetch successfully",
+        #         "data":serializer.data
+        #     }
+        # )
+        return render(request, "productPage.html", {
+            "product": product
+        })
+    except Product.DoesNotExist:
+        return Response(
+            {
+                "success":True,
+                "message":"Product Not found"
+
+            },status=status.HTTP_404_NOT_FOUND
+        )
+    except Exception as e:
+        return Response(
+            {
+                "sucess":False,
+                "message":"Internal Server error",
+                "error":str(e)
+            },status=status.HTTP_500_INTERNAL_SERVER_ERROR
+        )
+
+# def Product_gets(request, pk):
+#     product = get_object_or_404(Product, id=pk)
+#     product.final_price = product.price - (product.price * product.discount / 100)
+#     return render(request, "productPage.html", {
+#         "product": product
+#     })
