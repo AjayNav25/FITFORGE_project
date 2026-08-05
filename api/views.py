@@ -7,6 +7,7 @@ from rest_framework.response import Response
 from rest_framework import status
 from .models import Product,ProductImage,ProductCollection
 from .serializers import ProductSerializer
+from collection.models import collection
 
 
 @api_view(['POST'])
@@ -27,10 +28,26 @@ def Product_create(request):
                 ProductImage.objects.create(
                     product=product,
                     image=image,
-                    
+                )  
 
+        collection_name = request.data.get('collection_name')
+        collection_name = collection_name.lower() if collection_name else None
+        print(f"Collection Name: {collection_name}")
+        if collection_name:
+            try:
+                collection_obj = collection.objects.get(name=collection_name)
+                print(f"Collection Object: {collection_obj}")
+                ProductCollection.objects.create(
+                    product=product,
+                    collection=collection_obj
                 )
-
+            except collection.DoesNotExist:
+                return Response({
+                    "status": False,
+                    "message": f"Collection '{collection_name}' does not exist."
+                }, status=status.HTTP_400_BAD_REQUEST)
+        
+                  
         return Response({
             "status": True,
             "message": "Product created successfully",
@@ -101,9 +118,39 @@ def Product_update(request):
             data=request.data,
             partial=True
             )
+        
 
         if(serializer.is_valid()):
             serializer.save()
+            images = request.FILES.getlist("images")
+
+            for image in images:
+                ProductImage.objects.create(
+                    product=product,
+                    image=image
+                )
+
+            collection_name = request.data.get("collection_name")
+
+            if collection_name:
+                try:
+                    collection_obj = collection.objects.get(
+                        name=collection_name.lower()
+                    )
+
+                    ProductCollection.objects.get_or_create(
+                        product=product,
+                        collection=collection_obj
+                    )
+
+                except collection.DoesNotExist:
+                    return Response(
+                        {
+                            "success": False,
+                            "message": f"Collection '{collection_name}' does not exist."
+                        },
+                        status=status.HTTP_400_BAD_REQUEST
+                    )
             return Response(
                 {
                     "success":True,
@@ -179,13 +226,6 @@ def Product_get(request,pk):
         product.final_price = product.price - (product.price * product.discount / 100)
         serializer = ProductSerializer(product)
 
-        # return Response(
-        #     {
-        #         "success":True,
-        #         "message":"Product fetch successfully",
-        #         "data":serializer.data
-        #     }
-        # )
         return render(request, "productPage.html", {
             "product": product
         })
@@ -206,9 +246,70 @@ def Product_get(request,pk):
             },status=status.HTTP_500_INTERNAL_SERVER_ERROR
         )
 
-# def Product_gets(request, pk):
-#     product = get_object_or_404(Product, id=pk)
-#     product.final_price = product.price - (product.price * product.discount / 100)
-#     return render(request, "productPage.html", {
-#         "product": product
-#     })
+@api_view(['GET'])
+def Product_get_by_id(request,pk):
+    try:
+        product = Product.objects.get(id=pk)
+        #print(product)
+        product.final_price = product.price - (product.price * product.discount / 100)
+        serializer = ProductSerializer(product)
+
+        return Response(
+            {
+                "success":True,
+                "message":"Product fetch successfully",
+                "data":serializer.data
+            }
+        )
+        
+    except Product.DoesNotExist:
+        return Response(
+            {
+                "success":True,
+                "message":"Product Not found"
+
+            },status=status.HTTP_404_NOT_FOUND
+        )
+    except Exception as e:
+        return Response(
+            {
+                "sucess":False,
+                "message":"Internal Server error",
+                "error":str(e)
+            },status=status.HTTP_500_INTERNAL_SERVER_ERROR
+        )
+
+
+@api_view(['GET'])
+def Product_serach(request):
+    #print('0000')
+    try:
+        query = request.GET.get('q', '')
+        #print(f"Search Query: {query}")
+        products = Product.objects.filter(name__icontains=query)
+        #print(f"Found {products} products matching the query.")
+        for product in products:
+            product.final_price = product.price - (
+                product.price * product.discount / 100
+            )
+        serializer = ProductSerializer(products, many=True)
+        #print(f"serializer product: {serializer.data}")
+
+        return Response(
+            {
+                "success": True,
+                "message": "Products fetched successfully",
+                "total product":products.count(),
+                "data": serializer.data
+            },
+            status=status.HTTP_200_OK
+        )
+    except Exception as e:
+        return Response(
+            {
+                "success": False,
+                "message": "Internal server error",
+                "error": str(e)
+            },
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR
+        )

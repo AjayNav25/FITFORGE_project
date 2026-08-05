@@ -60,25 +60,25 @@
 
             <nav class="nav-menu">
 
-                <a href="#">
+                <a href= "{% url 'collection_by_name' 'men' %}">
                     MEN
                 </a>
 
-                <a href="#">
+                <a href= "{% url 'collection_by_name' 'women' %}">
                     WOMEN
                 </a>
 
-                <a href="#">
+                <a href="{% url 'collection_by_name' 'new-arrivals' %}">
                     NEW ARRIVALS
                 </a>
 
-                <a href="#">
+                <a href="{% url 'collection_by_name' 'best-sellers' %}">
                     BEST SELLERS
                 </a>
 
-                <a href="#">
+                <a href="{% url 'collection_by_name' 'accessories' %}">
                     ACCESSORIES
-                </a>
+                </a> 
 
             </nav>
 
@@ -87,13 +87,13 @@
 
             <div class="nav-actions">
 
-                <button class="icon-btn">
+                <button class="icon-btn" id="search-toggle-btn" aria-label="Search">
                     🔍
                 </button>
 
-                <button class="icon-btn">
+                <a href="{% url 'customer_page' %}" class="icon-btn">
                     👤
-                </button>
+                </a>
 
                 <button class="icon-btn">
                     ♡
@@ -118,6 +118,33 @@
                 ☰
             </button>
 
+
+        </div>
+
+
+        <!-- =========================
+             SEARCH BAR
+        ========================== -->
+
+        <div class="search-overlay" id="search-overlay">
+
+            <div class="search-overlay-inner">
+
+                <input
+                    type="text"
+                    id="search-input"
+                    class="search-input"
+                    placeholder="Search products..."
+                    autocomplete="off"
+                >
+
+                <button class="search-close-btn" id="search-close-btn" aria-label="Close search">
+                    ✕
+                </button>
+
+            </div>
+
+            <div class="search-results" id="search-results"></div>
 
         </div>
 
@@ -170,19 +197,19 @@
                     SHOP
                 </h3>
 
-                <a href="#">
+                <a href="{% url 'collection_by_name' 'men' %}">
                     Men
                 </a>
 
-                <a href="#">
+                <a href="{% url 'collection_by_name' 'women' %}">
                     Women
                 </a>
 
-                <a href="#">
+                <a href="{% url 'collection_by_name' 'new-arrivals' %}">
                     New Arrivals
                 </a>
 
-                <a href="#">
+                <a href="{% url 'collection_by_name' 'best-sellers' %}">
                     Best Sellers
                 </a>
 
@@ -274,5 +301,101 @@
 
 
 </body>
+<script>
+    const searchToggleBtn = document.getElementById("search-toggle-btn");
+    const searchOverlay = document.getElementById("search-overlay");
+    const searchCloseBtn = document.getElementById("search-close-btn");
+    const searchInput = document.getElementById("search-input");
+    const searchResults = document.getElementById("search-results");
 
+    searchToggleBtn?.addEventListener("click", () => {
+        searchOverlay.classList.toggle("active");
+        if (searchOverlay.classList.contains("active")) {
+            searchInput.focus();
+        }
+    });
+
+    searchCloseBtn?.addEventListener("click", () => {
+        searchOverlay.classList.remove("active");
+        searchInput.value = "";
+        searchResults.innerHTML = "";
+    });
+
+    let searchTimeout;
+    searchInput?.addEventListener("input", () => {
+        clearTimeout(searchTimeout);
+        const query = searchInput.value.trim();
+
+        if (!query) {
+            searchResults.innerHTML = "";
+            return;
+        }
+
+        searchTimeout = setTimeout(() => {
+            fetch(`{% url 'Product_search' %}?q=${encodeURIComponent(query)}`)
+                .then((res) => res.json())
+                .then((data) => {
+                    const products = data.data || [];
+
+                    if (products.length === 0) {
+                        searchResults.innerHTML = `<p class="search-result-empty">No products found.</p>`;
+                        return;
+                    }
+                    
+                    searchResults.innerHTML = products.slice(0,4)
+                        .map((product) => {
+                            console.log(`product length ${product}`);
+                            const image = product.images?.[0]?.image || "/static/images/no-image.jpg";
+                            const finalPrice = product.final_price;
+                            const originalPrice = product.price;
+
+
+                            return `
+                                <a href="/api/product/${product.id}/" class="search-result-item">
+                                    <img src="${image}" alt="${product.name}">
+                                    <div class="search-result-info">
+                                        <p class="search-result-name">${product.name}</p>
+                                        <p class="search-result-name">${product.name}</p>
+
+                                        ${
+                                            finalPrice < originalPrice
+                                            ? `<p class="search-result-price">
+                                                    ₹${finalPrice}
+                                                    <s>₹${originalPrice}</s>
+                                                    (${product.discount}% off)
+                                            </p>`
+                                            : `<p class="search-result-price">
+                                                    ₹${originalPrice}
+                                            </p>`
+                                        }
+                                    </div>
+                                </a>
+                            `;
+                        })
+                        .join("")
+                   // searchResults.innerHTML ='<button> View All button </button>'
+                    
+                })
+                .catch((err) => console.error("Search error:", err));
+        }, 300);
+    });
+
+    //Open Hide price code
+    let user = localStorage.getItem("user");
+    console.log("User:", user);
+    if(user){
+        const get_price = document.querySelectorAll(".price-box");
+        get_price?.forEach((price) => {
+            price.style.display = "block";
+        });
+        const pdp_price = document.querySelectorAll(".pd-price");
+        pdp_price?.forEach((price) => {
+            price.style.display = "flex";
+        });
+        const pdp_actions = document.querySelectorAll(".pd-actions");
+        pdp_actions?.forEach((actions) => {
+            actions.style.display = "flex";
+        });
+    }
+</script>
 </html>

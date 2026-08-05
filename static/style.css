@@ -209,6 +209,133 @@ button {
 
 
 /* =========================================================
+   SEARCH BAR
+========================================================= */
+
+.search-overlay {
+    display: none;
+
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+
+    background-color: #ffffff;
+
+    border-bottom: 1px solid #e5e5e5;
+
+    padding: 20px 30px;
+
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.05);
+}
+
+.search-overlay.active {
+    display: block;
+}
+
+.search-overlay-inner {
+    width: 30%;
+    max-width: 1440px;
+
+    margin: 0 auto;
+
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+}
+
+.search-input {
+    flex: 1;
+
+    padding: 12px 16px;
+
+    border: 1px solid #e5e5e5;
+
+    font-size: 14px;
+}
+
+.search-input:focus {
+    outline: none;
+
+    border-color: #111111;
+}
+
+.search-close-btn {
+    width: 40px;
+    height: 40px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: none;
+
+    background-color: transparent;
+
+    font-size: 16px;
+
+    cursor: pointer;
+}
+
+.search-close-btn:hover {
+    background-color: #f3f3f3;
+
+    border-radius: 50%;
+}
+
+.search-results {
+        width: 100%;
+    display: flex;
+    max-width: 1440px;
+    margin: 12px auto 12px;
+    max-height: 420px;
+    overflow-y: auto;
+    padding: 0 30px;
+}
+
+.search-result-item {
+    align-items: center;
+
+    gap: 14px;
+
+    padding: 10px;
+
+    color: #111111;
+
+    text-decoration: none;
+}
+
+
+
+.search-result-item img {
+     width: 300px;
+    height: 300px; 
+    object-fit: cover;
+    background-color: lightgray;
+}
+
+.search-result-name {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.search-result-price {
+    font-size: 13px;
+
+    color: #555555;
+}
+
+.search-result-empty {
+    padding: 10px;
+
+    color: #777777;
+
+    font-size: 13px;
+}
+
+
+/* =========================================================
    MOBILE MENU
 ========================================================= */
 
@@ -641,7 +768,9 @@ button {
 .product-info .price{
     font-size: 16px;
     color:#111111 !important;
+
 }
+
 .product-info  .price-box span{
     color:#777777
 }
@@ -1573,6 +1702,264 @@ button {
     color: #777777;
     margin-bottom: 30px;
 }
+ .price-box,.pd-price,.pd-actions{
+    display:none;
+}
+
+/* =========================================================
+   COLLECTION PAGE
+========================================================= */
+
+.collection-page {
+    width: 100%;
+}
+
+
+/* HEADER */
+
+.collection-header {
+    padding-top: 30px;
+    padding-bottom: 40px;
+
+    border-bottom: 1px solid #e5e5e5;
+
+    margin-bottom: 40px;
+}
+.collection-header .collection-name{
+     text-transform: capitalize;
+}
+
+.collection-header h1 {
+    margin: 0 0 18px 0;
+
+    font-size: clamp(36px, 5vw, 64px);
+
+    line-height: 0.95;
+
+    font-weight: 900;
+
+    letter-spacing: -2px;
+}
+
+.collection-description {
+    max-width: 650px;
+
+    margin-bottom: 15px;
+
+    color: #555555;
+
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+.collection-count {
+    font-size: 12px;
+    font-weight: 700;
+
+    letter-spacing: 1px;
+
+    color: #777777;
+
+    text-transform: uppercase;
+}
+
+
+/* TOOLBAR */
+
+.collection-toolbar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+
+    gap: 25px;
+
+    padding-bottom: 30px;
+
+    margin-bottom: 15px;
+
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.collection-filters {
+    display: flex;
+    align-items: flex-end;
+
+    flex-wrap: wrap;
+
+    gap: 25px;
+}
+
+.collection-results {
+    display: flex;
+    align-items: flex-end;
+
+    gap: 20px;
+}
+
+
+/* FILTER SELECT */
+
+.filter-select {
+    display: flex;
+    flex-direction: column;
+
+    gap: 8px;
+}
+
+.filter-select label {
+    font-size: 11px;
+    font-weight: 700;
+
+    letter-spacing: 1px;
+
+    color: #777777;
+}
+
+.filter-select select {
+    min-width: 150px;
+
+    padding: 11px 14px;
+
+    border: 1px solid #cccccc;
+
+    background-color: #ffffff;
+
+    color: #111111;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: border-color 0.3s ease;
+}
+
+.filter-select select:hover,
+.filter-select select:focus {
+    border-color: #111111;
+
+    outline: none;
+}
+
+.clear-filters {
+    padding-bottom: 12px;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    letter-spacing: 0.5px;
+
+    text-decoration: underline;
+
+    color: #111111;
+
+    white-space: nowrap;
+}
+
+.clear-filters:hover {
+    opacity: 0.6;
+}
+
+
+/* ACTIVE FILTER CHIPS */
+
+.active-filters {
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: 10px;
+
+    margin-bottom: 35px;
+}
+
+.filter-chip {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 8px 14px;
+
+    border: 1px solid #111111;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    letter-spacing: 0.5px;
+
+    text-transform: uppercase;
+}
+
+
+/* EMPTY STATE */
+
+.collection-empty {
+    width: 100%;
+
+    padding: 100px 20px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 25px;
+
+    text-align: center;
+}
+
+.collection-empty p {
+    font-size: 16px;
+
+    color: #777777;
+}
+
+
+/* PAGINATION */
+
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    margin-top: 60px;
+}
+
+.page-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 42px;
+    height: 42px;
+
+    padding: 0 8px;
+
+    border: 1px solid #cccccc;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    transition: all 0.3s ease;
+}
+
+.page-link:hover {
+    border-color: #111111;
+}
+
+.page-link.active {
+    background-color: #111111;
+    border-color: #111111;
+
+    color: #ffffff;
+}
+
+.page-link.disabled {
+    opacity: 0.3;
+
+    pointer-events: none;
+}
 
 
 /* =========================================================
@@ -1615,6 +2002,360 @@ button {
         order: 1;
 
         width: 100%;
+    }
+
+}
+
+
+/* =========================================================
+   COLLECTION PAGE RESPONSIVE
+========================================================= */
+
+@media (max-width: 768px) {
+
+    .collection-header {
+        padding-top: 15px;
+        padding-bottom: 30px;
+    }
+
+    .collection-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .collection-filters {
+        gap: 15px;
+    }
+
+    .filter-select {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .filter-select select {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .collection-results {
+        justify-content: space-between;
+    }
+
+    .pagination {
+        margin-top: 40px;
+
+        flex-wrap: wrap;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .collection-filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .page-link {
+        min-width: 36px;
+        height: 36px;
+
+        font-size: 12px;
+    }
+
+}
+
+
+/* =========================================================
+   AUTH PAGE (LOGIN / REGISTER)
+========================================================= */
+
+.auth-page {
+    width: 100%;
+
+    display: flex;
+    justify-content: center;
+
+    padding: 90px 20px;
+
+    background-color: #f9f9f9;
+}
+
+.auth-container {
+    width: 100%;
+    max-width: 480px;
+
+    padding: 50px;
+
+    background-color: #ffffff;
+
+    border: 1px solid #e5e5e5;
+}
+
+
+/* TABS */
+
+.auth-tabs {
+    display: flex;
+
+    margin-bottom: 35px;
+
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.auth-tab {
+    flex: 1;
+
+    padding: 0 0 15px 0;
+
+    border: none;
+    border-bottom: 2px solid transparent;
+
+    background-color: transparent;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    letter-spacing: 1px;
+
+    color: #999999;
+
+    transition: all 0.3s ease;
+}
+
+.auth-tab.active {
+    color: #111111;
+
+    border-bottom-color: #111111;
+}
+
+
+/* FORM */
+
+.auth-form {
+    display: none;
+}
+
+.auth-form.active {
+    display: block;
+}
+
+.auth-form h1 {
+    margin: 0 0 10px 0;
+
+    font-size: 28px;
+
+    font-weight: 900;
+
+    letter-spacing: -1px;
+}
+
+.auth-subtitle {
+    margin-bottom: 30px;
+
+    color: #555555;
+
+    font-size: 14px;
+
+    line-height: 1.6;
+}
+
+.form-row {
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 15px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+
+    margin-bottom: 8px;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    letter-spacing: 1px;
+
+    color: #777777;
+}
+
+.form-group input {
+    width: 100%;
+
+    padding: 14px;
+
+    border: 1px solid #cccccc;
+
+    outline: none;
+
+    background-color: #ffffff;
+
+    font-size: 14px;
+
+    transition: border-color 0.3s ease;
+}
+
+.form-group input:focus {
+    border-color: #111111;
+}
+
+.auth-submit {
+    width: 100%;
+
+    margin-top: 10px;
+
+    padding: 16px;
+
+    border: none;
+}
+
+.auth-switch {
+    margin-top: 25px;
+
+    text-align: center;
+
+    font-size: 13px;
+
+    color: #555555;
+}
+
+.auth-switch a {
+    font-weight: 700;
+
+    color: #111111;
+
+    text-decoration: underline;
+}
+
+
+/* MESSAGE */
+
+.form-message {
+    margin-bottom: 20px;
+
+    font-size: 13px;
+
+    font-weight: 600;
+}
+
+.form-message:empty {
+    display: none;
+}
+
+.form-message-error {
+    color: #d33131;
+}
+
+.form-message-success {
+    color: #1a8a4a;
+}
+
+
+@media (max-width: 480px) {
+
+    .auth-container {
+        padding: 35px 25px;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+
+/* =========================
+   ACCOUNT PAGE
+========================== */
+
+.account-page {
+    width: 100%;
+
+    display: flex;
+    justify-content: center;
+
+    padding: 90px 20px;
+
+    background-color: #f9f9f9;
+}
+
+.account-container {
+    width: 100%;
+    max-width: 560px;
+
+    padding: 50px;
+
+    background-color: #ffffff;
+
+    border: 1px solid #e5e5e5;
+}
+
+.account-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 30px;
+}
+
+.account-header h1 {
+    margin: 0;
+
+    font-size: 28px;
+
+    font-weight: 900;
+
+    letter-spacing: -1px;
+}
+
+.account-card {
+    border-top: 1px solid #e5e5e5;
+}
+
+.account-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 18px 0;
+
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.account-label {
+    font-size: 11px;
+    font-weight: 700;
+
+    letter-spacing: 1px;
+
+    color: #777777;
+}
+
+.account-value {
+    font-size: 14px;
+    font-weight: 600;
+
+    color: #111111;
+}
+
+
+@media (max-width: 480px) {
+
+    .account-container {
+        padding: 35px 25px;
+    }
+
+    .account-header {
+        flex-direction: column;
+        align-items: flex-start;
+
+        gap: 15px;
     }
 
 }

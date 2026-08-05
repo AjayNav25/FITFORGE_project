@@ -28,12 +28,19 @@ class ProductSerializer(serializers.ModelSerializer):
         read_only=True
     )
 
+    collections = ProductCollectionSerializer(
+        many=True,
+        read_only=True
+    )
+    final_price = serializers.SerializerMethodField()
+
     class Meta:
         model = Product
         fields = [
             'id',
             'name',
             'price',
+            'final_price',
             'quantity',
             'description',
             'sku',
@@ -47,3 +54,6 @@ class ProductSerializer(serializers.ModelSerializer):
             'images',
             'collections',
         ]
+
+    def get_final_price(self, obj):
+        return obj.price - (obj.price * obj.discount / 100)

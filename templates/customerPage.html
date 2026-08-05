@@ -1,0 +1,120 @@
+{% extends "basic.html" %}
+
+
+{% block title %}
+
+    FITFORGE | Account
+
+{% endblock %}
+
+
+{% block content %}
+
+
+<section class="account-page section">
+
+    <div class="account-container">
+
+        <div class="account-header">
+
+            <h1>MY ACCOUNT</h1>
+
+            <button type="button" id="logoutBtn" class="btn btn-black">
+                LOGOUT
+            </button>
+
+        </div>
+
+        <div class="form-message" id="accountMessage"></div>
+
+        <div class="account-card" id="accountCard" style="display:none;">
+
+            <div class="account-row">
+                <span class="account-label">NAME</span>
+                <span class="account-value" id="accName"></span>
+            </div>
+
+            <div class="account-row">
+                <span class="account-label">EMAIL</span>
+                <span class="account-value" id="accEmail"></span>
+            </div>
+
+            <div class="account-row">
+                <span class="account-label">PHONE</span>
+                <span class="account-value" id="accPhone"></span>
+            </div>
+
+            <div class="account-row">
+                <span class="account-label">ADDRESS</span>
+                <span class="account-value" id="accAddress"></span>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<script>
+
+    (function () {
+
+        var token = localStorage.getItem("token");
+
+        if (!token) {
+            window.location.href = "{% url 'customer_page' %}";
+            localStorage.removeItem("user");
+            return;
+        }
+        
+        var messageEl = document.getElementById("accountMessage");
+
+        function setMessage(text, isError) {
+            messageEl.textContent = text;
+            messageEl.classList.toggle("form-message-error", !!isError);
+            messageEl.classList.toggle("form-message-success", !isError);
+        }
+
+        fetch("{% url 'Customer_data' %}", {
+            method: "GET",
+            headers: { "Authorization": token }
+        })
+            .then(function (res) { return res.json(); })
+            .then(function (data) {
+
+                if (!data.status) {
+                    setMessage(data.message, true);
+
+                    if (data.message === "Invalid or expired token") {
+                        localStorage.removeItem("token");
+                        window.location.href = "{% url 'customer_page' %}";
+                    }
+
+                    return;
+                }
+
+                document.getElementById("accName").textContent = data.data.name;
+                document.getElementById("accEmail").textContent = data.data.emial;
+                document.getElementById("accPhone").textContent = data.data.phone;
+                document.getElementById("accAddress").textContent = data.data.address;
+
+                document.getElementById("accountCard").style.display = "block";
+
+            })
+            .catch(function () {
+                setMessage("Something went wrong. Please try again.", true);
+            });
+
+        document.getElementById("logoutBtn").addEventListener("click", function () {
+            localStorage.removeItem("token");
+             localStorage.removeItem("user");
+            window.location.href = "{% url 'customer_page' %}";
+        });
+
+    })();
+
+</script>
+
+
+{% endblock %}

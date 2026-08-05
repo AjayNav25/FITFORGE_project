@@ -1,0 +1,402 @@
+{% extends "basic.html" %}
+
+
+{% block title %}
+
+    FITFORGE | {{ collection.name|default:"Collection" }}
+
+{% endblock %}
+
+
+{% block content %}
+
+
+<section class="collection-page section">
+
+
+    <div class="collection-header">
+
+        <h2 class="">
+            {{ collection.name|default:"" |capfirst}} - {{ products|length }} item
+        </h2>
+
+        
+
+        {% if collection.description %}
+
+            <p class="collection-description">
+                {{ collection.description }}
+            </p>
+
+        {% endif %}
+
+        <p class="collection-count">
+            {{ products|length }} PRODUCT{{ products|length|pluralize }}
+        </p>
+
+    </div>
+
+
+    {% comment %} open filer code  {% endcomment %}
+
+    {% comment %} <form class="collection-toolbar" method="get">
+
+        <div class="collection-filters">
+
+            <div class="filter-select">
+
+                <label for="filter-gender">
+                    GENDER
+                </label>
+
+                <select
+                    id="filter-gender"
+                    name="gender"
+                    onchange="this.form.submit()"
+                >
+                    <option value="">
+                        All
+                    </option>
+                    <option
+                        value="men"
+                        {% if request.GET.gender == "men" %}selected{% endif %}
+                    >
+                        Men
+                    </option>
+                    <option
+                        value="women"
+                        {% if request.GET.gender == "women" %}selected{% endif %}
+                    >
+                        Women
+                    </option>
+                </select>
+
+            </div>
+
+
+            <div class="filter-select">
+
+                <label for="filter-size">
+                    SIZE
+                </label>
+
+                <select
+                    id="filter-size"
+                    name="size"
+                    onchange="this.form.submit()"
+                >
+                    <option value="">
+                        All
+                    </option>
+                    {% for size in sizes %}
+                        <option
+                            value="{{ size }}"
+                            {% if request.GET.size == size %}selected{% endif %}
+                        >
+                            {{ size }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+            </div>
+
+
+            <div class="filter-select">
+
+                <label for="filter-color">
+                    COLOR
+                </label>
+
+                <select
+                    id="filter-color"
+                    name="color"
+                    onchange="this.form.submit()"
+                >
+                    <option value="">
+                        All
+                    </option>
+                    {% for color in colors %}
+                        <option
+                            value="{{ color }}"
+                            {% if request.GET.color == color %}selected{% endif %}
+                        >
+                            {{ color }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+            </div>
+
+        </div>
+
+
+        <div class="collection-results">
+
+            {% if request.GET.gender or request.GET.size or request.GET.color %}
+
+                <a
+                    href="{{ request.path }}"
+                    class="clear-filters"
+                >
+                    CLEAR FILTERS
+                </a>
+
+            {% endif %}
+
+            <div class="filter-select sort-select">
+
+                <label for="filter-sort">
+                    SORT BY
+                </label>
+
+                <select
+                    id="filter-sort"
+                    name="sort"
+                    onchange="this.form.submit()"
+                >
+                    <option
+                        value="newest"
+                        {% if request.GET.sort == "newest" or not request.GET.sort %}selected{% endif %}
+                    >
+                        Newest
+                    </option>
+                    <option
+                        value="price_low"
+                        {% if request.GET.sort == "price_low" %}selected{% endif %}
+                    >
+                        Price: Low to High
+                    </option>
+                    <option
+                        value="price_high"
+                        {% if request.GET.sort == "price_high" %}selected{% endif %}
+                    >
+                        Price: High to Low
+                    </option>
+                    <option
+                        value="discount"
+                        {% if request.GET.sort == "discount" %}selected{% endif %}
+                    >
+                        Discount
+                    </option>
+                </select>
+
+            </div>
+
+        </div>
+
+    </form>
+
+
+    {% if request.GET.gender or request.GET.size or request.GET.color %}
+
+    <div class="active-filters">
+
+        {% if request.GET.gender %}
+            <span class="filter-chip">
+                GENDER: {{ request.GET.gender }}
+            </span>
+        {% endif %}
+
+        {% if request.GET.size %}
+            <span class="filter-chip">
+                SIZE: {{ request.GET.size }}
+            </span>
+        {% endif %}
+
+        {% if request.GET.color %}
+            <span class="filter-chip">
+                COLOR: {{ request.GET.color }}
+            </span>
+        {% endif %}
+
+    </div>
+
+    {% endif %} {% endcomment %}
+
+
+    {% comment %} close filter code {% endcomment %}
+
+
+
+    <!-- =========================
+         PRODUCT GRID
+    ========================== -->
+
+    {% if products %}
+
+    <div class="product-grid">
+
+        {% for product in products %}
+
+        <div class="product-card">
+
+            <a href="{% url 'Product_get' product.id %}">
+
+                <div class="product-image">
+
+                    {% if product.is_new %}
+                        <span class="product-badge">
+                            NEW
+                        </span>
+                    {% endif %}
+                
+                    <button class="wishlist">
+                        ♡
+                    </button>
+                    {% with image=product.images.0 %}
+                       
+                        {% if image %}
+
+                            <img
+                                src="{{ image.image }}"
+                                alt="{{ product.name }}"
+                            >
+
+                        {% else %}
+
+                            <img
+                                src="/static/images/no-image.jpg"
+                                alt="No image"
+                            >
+
+                        {% endif %}
+
+                    {% endwith %}
+
+                </div>
+
+            </a>
+
+            <div class="product-info">
+
+                <h3>
+                    {{ product.name }}
+                </h3>
+
+                {% if product.discount > 0 %}
+
+                    <p class="price-box">
+                        <span class="price">
+                            ₹{{ product.final_price }}
+                        </span>
+                        <span>
+                            <s>₹{{ product.price }}</s>
+                        </span>
+                        <span>
+                            ({{ product.discount }}% off)
+                        </span>
+                    </p>
+
+                {% else %}
+
+                    <p>
+                        ₹{{ product.price }}
+                    </p>
+
+                {% endif %}
+
+                {% if product.size %}
+                    <p>
+                        Size: {{ product.size }}
+                    </p>
+                {% endif %}
+
+                {% if product.color %}
+                    <p>
+                        Color: {{ product.color }}
+                    </p>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- =========================
+         PAGINATION
+    ========================== -->
+
+    {% if page_obj and page_obj.paginator.num_pages > 1 %}
+
+    <div class="pagination">
+
+        {% if page_obj.has_previous %}
+
+            <a
+                href="?page={{ page_obj.previous_page_number }}"
+                class="page-link"
+            >
+                ←
+            </a>
+
+        {% else %}
+
+            <span class="page-link disabled">
+                ←
+            </span>
+
+        {% endif %}
+
+
+        {% for num in page_obj.paginator.page_range %}
+
+            <a
+                href="?page={{ num }}"
+                class="page-link {% if num == page_obj.number %}active{% endif %}"
+            >
+                {{ num }}
+            </a>
+
+        {% endfor %}
+
+
+        {% if page_obj.has_next %}
+
+            <a
+                href="?page={{ page_obj.next_page_number }}"
+                class="page-link"
+            >
+                →
+            </a>
+
+        {% else %}
+
+            <span class="page-link disabled">
+                →
+            </span>
+
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+
+    {% else %}
+
+    <div class="collection-empty">
+
+        <p>
+            No products found in this collection.
+        </p>
+
+        <a
+            href="{% url 'home' %}"
+            class="btn btn-black"
+        >
+            CONTINUE SHOPPING
+        </a>
+
+    </div>
+
+    {% endif %}
+
+
+</section>
+
+
+{% endblock %}

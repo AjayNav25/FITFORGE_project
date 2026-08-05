@@ -46,7 +46,7 @@
 
 
             <a
-                href="#"
+                href="{% url 'collection_by_name' 'men' %}"
                 class="btn btn-primary"
             >
 
@@ -56,7 +56,7 @@
 
 
             <a
-                href="#"
+                href="{% url 'collection_by_name' 'women' %}"
                 class="btn btn-secondary"
             >
 
@@ -106,7 +106,7 @@
 
 
         <a
-            href="#"
+            href="{% url 'collection_by_name' 'men' %}"
             class="category-card category-men"
         >
 
@@ -127,7 +127,7 @@
 
 
         <a
-            href="#"
+            href="{% url 'collection_by_name' 'women' %}"
             class="category-card category-women"
         >
 
@@ -148,7 +148,7 @@
 
 
         <a
-            href="#"
+            href="{% url 'collection_by_name' 'accessories' %}"
             class="category-card category-accessories"
         >
 
@@ -186,16 +186,18 @@
 
         <h2>
 
-            NEW ARRIVALS
+            {{ new_arrivals.name|default:"NEW ARRIVALS" }}
 
         </h2>
 
 
-        <a href="#">
+        {% if new_arrivals %}
+            <a href="{% url 'collection_by_name' new_arrivals.name %}">
 
-            VIEW ALL →
+                VIEW ALL →
 
-        </a>
+            </a>
+        {% endif %}
 
 
     </div>
@@ -246,7 +248,7 @@
             <h3>
                 {{ product.name }}
             </h3>
-            
+            {{customer.name}}
             {% if product.discount > 0 %}
                <p class="price-box">
                 <span class="price">

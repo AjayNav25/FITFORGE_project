@@ -37,6 +37,7 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from . import views
+from customer.views import Customer_page, Customer_profile_page
 
 from django.conf import settings
 from django.conf.urls.static import static
@@ -48,6 +49,8 @@ urlpatterns = [
     path( 'api/customer/', include('customer.urls')),
     path( '', views.home,name='home' ),
     path('api/collection/',include('collection.urls')),
+    path('account/', Customer_page, name='customer_page'),
+    path('account/profile/', Customer_profile_page, name='customer_profile_page'),
 ]
 
 

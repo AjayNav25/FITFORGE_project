@@ -1,0 +1,254 @@
+{% extends "basic.html" %}
+
+
+{% block title %}
+
+    FITFORGE | Account
+
+{% endblock %}
+
+
+{% block content %}
+
+
+<section class="auth-page">
+
+    <div class="auth-container">
+
+
+        <!-- TABS -->
+
+        <div class="auth-tabs">
+
+            <button type="button" class="auth-tab active" data-target="loginForm">
+                LOGIN
+            </button>
+
+            <button type="button" class="auth-tab" data-target="registerForm">
+                REGISTER
+            </button>
+
+        </div>
+
+
+        <!-- LOGIN FORM -->
+
+        <form id="loginForm" class="auth-form active">
+
+            <h1>WELCOME BACK</h1>
+
+            <p class="auth-subtitle">
+                Login to continue to your account.
+            </p>
+
+            <div class="form-message" id="loginMessage"></div>
+
+            <div class="form-group">
+                <label for="loginEmail">EMAIL ADDRESS</label>
+                <input type="email" id="loginEmail" name="emial" required>
+            </div>
+
+            <div class="form-group">
+                <label for="loginPassword">PASSWORD</label>
+                <input type="password" id="loginPassword" name="password" required>
+            </div>
+
+            <button type="submit" class="btn btn-black auth-submit">
+                LOGIN
+            </button>
+
+            <p class="auth-switch">
+                Don't have an account?
+                <a href="#" data-switch="registerForm">Create one</a>
+            </p>
+
+        </form>
+
+
+        <!-- REGISTER FORM -->
+
+        <form id="registerForm" class="auth-form">
+
+            <h1>CREATE ACCOUNT</h1>
+
+            <p class="auth-subtitle">
+                Join FITFORGE and start shopping.
+            </p>
+
+            <div class="form-message" id="registerMessage"></div>
+
+            <div class="form-group">
+                <label for="regName">FULL NAME</label>
+                <input type="text" id="regName" name="name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="regEmail">EMAIL ADDRESS</label>
+                <input type="email" id="regEmail" name="emial" required>
+            </div>
+
+            <div class="form-row">
+
+                <div class="form-group">
+                    <label for="regPhone">PHONE NUMBER</label>
+                    <input type="tel" id="regPhone" name="phone" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="regAddress">ADDRESS</label>
+                    <input type="text" id="regAddress" name="address" required>
+                </div>
+
+            </div>
+
+            <div class="form-row">
+
+                <div class="form-group">
+                    <label for="regPassword">PASSWORD</label>
+                    <input type="password" id="regPassword" name="password" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="regConfirmPassword">CONFIRM PASSWORD</label>
+                    <input type="password" id="regConfirmPassword" name="confirm_password" required>
+                </div>
+
+            </div>
+
+            <button type="submit" class="btn btn-black auth-submit">
+                CREATE ACCOUNT
+            </button>
+
+            <p class="auth-switch">
+                Already have an account?
+                <a href="#" data-switch="loginForm">Login</a>
+            </p>
+
+        </form>
+
+
+    </div>
+
+</section>
+
+
+<script>
+
+    (function () {
+
+        if (localStorage.getItem("token")) {
+            window.location.href = "{% url 'customer_profile_page' %}";
+            return;
+        }
+
+        var tabs = document.querySelectorAll(".auth-tab");
+        var forms = document.querySelectorAll(".auth-form");
+
+        function showForm(targetId) {
+
+            tabs.forEach(function (tab) {
+                tab.classList.toggle("active", tab.dataset.target === targetId);
+            });
+
+            forms.forEach(function (form) {
+                form.classList.toggle("active", form.id === targetId);
+            });
+
+        }
+
+        tabs.forEach(function (tab) {
+            tab.addEventListener("click", function () {
+                showForm(tab.dataset.target);
+            });
+        });
+
+        document.querySelectorAll("[data-switch]").forEach(function (link) {
+            link.addEventListener("click", function (e) {
+                e.preventDefault();
+                showForm(link.dataset.switch);
+            });
+        });
+
+        function setMessage(el, text, isError) {
+            el.textContent = text;
+            el.classList.toggle("form-message-error", !!isError);
+            el.classList.toggle("form-message-success", !isError);
+        }
+
+        document.getElementById("loginForm").addEventListener("submit", function (e) {
+            
+            e.preventDefault();
+            var messageEl = document.getElementById("loginMessage");
+            var payload = {
+                emial: document.getElementById("loginEmail").value,
+                password: document.getElementById("loginPassword").value
+            };
+
+            fetch("/api/customer/get/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            })
+                .then(function (res) { return res.json(); })
+                .then(function (data) {
+
+                    if (data.status) {
+                        setMessage(messageEl, data.message, false);
+                        localStorage.setItem("token", data.token);
+                        localStorage.setItem("user", true);
+                        window.location.href = "{% url 'customer_profile_page' %}";
+                    } else {
+                        setMessage(messageEl, data.message, true);
+                    }
+
+                })
+                .catch(function () {
+                    setMessage(messageEl, "Something went wrong. Please try again.", true);
+                });
+
+        });
+
+        document.getElementById("registerForm").addEventListener("submit", function (e) {
+
+            e.preventDefault();
+
+            var messageEl = document.getElementById("registerMessage");
+
+            var payload = {
+                name: document.getElementById("regName").value,
+                emial: document.getElementById("regEmail").value,
+                phone: document.getElementById("regPhone").value,
+                address: document.getElementById("regAddress").value,
+                password: document.getElementById("regPassword").value,
+                confirm_password: document.getElementById("regConfirmPassword").value
+            };
+
+            fetch("/api/customer/create/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            })
+                .then(function (res) { return res.json(); })
+                .then(function (data) {
+
+                    if (data.status) {
+                        setMessage(messageEl, data.message, false);
+                        document.getElementById("registerForm").reset();
+                        showForm("loginForm");
+                    } else {
+                        setMessage(messageEl, data.message, true);
+                    }
+
+                })
+                .catch(function () {
+                    setMessage(messageEl, "Something went wrong. Please try again.", true);
+                });
+
+        });
+
+    })();
+
+</script>
+
+
+{% endblock %}
