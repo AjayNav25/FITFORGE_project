@@ -334,6 +334,32 @@ button {
     font-size: 13px;
 }
 
+.search-view-all {
+    display: block;
+
+    width: 100%;
+    max-width: 1440px;
+
+    margin: 0 auto 12px;
+
+    padding: 0 30px 12px;
+
+    text-align: center;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    letter-spacing: 0.5px;
+
+    text-decoration: underline;
+
+    color: #111111;
+}
+
+.search-view-all:hover {
+    opacity: 0.6;
+}
+
 
 /* =========================================================
    MOBILE MENU
@@ -1705,7 +1731,9 @@ button {
  .price-box,.pd-price,.pd-actions{
     display:none;
 }
-
+/* .search-result-price{
+display:none !important;
+} */
 /* =========================================================
    COLLECTION PAGE
 ========================================================= */
@@ -2356,6 +2384,138 @@ button {
         align-items: flex-start;
 
         gap: 15px;
+    }
+
+}
+
+
+/* =========================================================
+   SEARCH PAGE
+========================================================= */
+
+.search-page {
+    width: 100%;
+}
+
+
+/* HEADER */
+
+.search-page-header {
+    padding-top: 30px;
+    padding-bottom: 40px;
+
+    border-bottom: 1px solid #e5e5e5;
+
+    margin-bottom: 40px;
+}
+
+.search-page-form {
+    display: flex;
+
+    max-width: 480px;
+
+    margin-bottom: 30px;
+}
+
+.search-page-input {
+    flex: 1;
+
+    min-width: 0;
+
+    padding: 14px 16px;
+
+    border: 1px solid #cccccc;
+
+    outline: none;
+
+    background-color: #ffffff;
+
+    font-size: 14px;
+
+    transition: border-color 0.3s ease;
+}
+
+.search-page-input:focus {
+    border-color: #111111;
+}
+
+.search-page-submit {
+    padding: 0 26px;
+
+    border: none;
+
+    background-color: #111111;
+
+    color: #ffffff;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    letter-spacing: 1px;
+
+    transition: background-color 0.3s ease;
+}
+
+.search-page-submit:hover {
+    background-color: #333333;
+}
+
+.search-page-title {
+    margin: 0 0 12px 0;
+
+    font-size: clamp(30px, 4vw, 48px);
+
+    line-height: 1;
+
+    font-weight: 900;
+
+    letter-spacing: -1.5px;
+}
+
+.search-page-count {
+    font-size: 12px;
+    font-weight: 700;
+
+    letter-spacing: 1px;
+
+    color: #777777;
+
+    text-transform: uppercase;
+}
+
+
+/* EMPTY STATE */
+
+.search-page-empty {
+    width: 100%;
+
+    padding: 100px 20px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 25px;
+
+    text-align: center;
+}
+
+.search-page-empty p {
+    font-size: 16px;
+
+    color: #777777;
+}
+
+
+@media (max-width: 768px) {
+
+    .search-page-header {
+        padding-top: 15px;
+        padding-bottom: 30px;
+    }
+
+    .search-page-form {
+        max-width: none;
     }
 
 }

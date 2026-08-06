@@ -1,0 +1,141 @@
+{% extends "basic.html" %}
+
+
+{% block title %}
+
+    FITFORGE | Search{% if query %} - {{ query }}{% endif %}
+
+{% endblock %}
+
+
+{% block content %}
+
+
+<section class="search-page section">
+
+
+    <div class="search-page-header">
+
+        <h1 class="search-page-title" id="search-page-title" data-query="{{ query }}">
+            {% if query %}Search results for "{{ query }}"{% else %}Search{% endif %}
+        </h1>
+
+        <p class="search-page-count" id="search-page-count">
+            Enter a keyword to find products.
+        </p>
+
+    </div>
+
+
+
+
+    <div id="search-page-results"></div>
+
+
+</section>
+
+
+<script>
+(function () {
+
+    const titleEl = document.getElementById("search-page-title");
+    const countEl = document.getElementById("search-page-count");
+    const resultsEl = document.getElementById("search-page-results");
+
+    function productCard(product) {
+        const image = product.images?.[0]?.image || "/static/images/no-image.jpg";
+
+        const priceHtml = product.discount > 0
+            ? `<p class="price-box">
+                    <span class="price">₹${product.final_price}</span>
+                    <span><s>₹${product.price}</s></span>
+                    <span>(${product.discount}% off)</span>
+               </p>`
+            : `<p class="price-box"> ₹${product.price}</p>`;
+
+        return `
+            <div class="product-card">
+
+                <a href="/api/product/${product.id}/">
+
+                    <div class="product-image">
+
+                        <button class="wishlist">♡</button>
+
+                        <img src="${image}" alt="${product.name}">
+
+                    </div>
+
+                </a>
+
+                <div class="product-info">
+
+                    <h3>${product.name}</h3>
+
+                    ${priceHtml}
+
+                    ${product.size ? `<p>Size: ${product.size}</p>` : ""}
+
+                    ${product.color ? `<p>Color: ${product.color}</p>` : ""}
+
+                </div>
+
+            </div>
+        `;
+    }
+
+    function runSearch(query) {
+        if (!query) {
+            titleEl.textContent = "Search";
+            countEl.textContent = "Enter a keyword to find products.";
+            resultsEl.innerHTML = "";
+            return;
+        }
+
+        titleEl.textContent = `Search results for "${query}"`;
+        history.replaceState(null, "", `?q=${encodeURIComponent(query)}`);
+
+        fetch(`{% url 'Product_search' %}?q=${encodeURIComponent(query)}`)
+            .then((res) => res.json())
+            .then((data) => {
+                const products = data.data || [];
+
+                countEl.textContent = `${products.length} PRODUCT${products.length === 1 ? "" : "S"} FOUND`;
+
+                if (products.length === 0) {
+                    resultsEl.innerHTML = `
+                        <div class="search-page-empty">
+
+                            <p>No products found for "${query}".</p>
+
+                            <a href="{% url 'home' %}" class="btn btn-black">CONTINUE SHOPPING</a>
+
+                        </div>
+                    `;
+                    return;
+                }
+
+                resultsEl.innerHTML = `<div class="product-grid">${products.map(productCard).join("")}</div>`;
+
+                const user = localStorage.getItem("user");
+                if (user) {
+                    const get_price = document.querySelectorAll(".product-info .price-box");
+                    get_price?.forEach((price) => {
+                        price.style.display = "block";
+                    });
+                }
+            })
+            .catch(() => {
+                countEl.textContent = "Something went wrong. Please try again.";
+            });
+    }
+
+    runSearch(titleEl.dataset.query.trim());
+
+})();
+
+
+</script>
+
+
+{% endblock %}

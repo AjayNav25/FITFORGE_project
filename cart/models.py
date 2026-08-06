@@ -1,0 +1,33 @@
+from django.db import models
+from customer.models import Customer
+from api.models import Product
+# Create your models here.
+
+class Cart(models.Model):
+
+    user = models.ForeignKey(Customer, on_delete=models.CASCADE)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return str(self.id)
+
+
+class cartItem(models.Model):
+    cart = models.ForeignKey(Cart,on_delete=models.CASCADE,related_name="Item")
+    product = models.ForeignKey(Product,on_delete=models.CASCADE,related_name="cartItem")
+    quantity = models.PositiveIntegerField(default=1)
+    created_at = models.DateTimeField(auto_now_add=True) 
+
+    def __str__(self):
+        return self.name
+
+
+
+
+
+
+
+
+
+
+    

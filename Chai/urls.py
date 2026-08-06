@@ -43,14 +43,17 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/', include('api.urls')),
     path( 'api/customer/', include('customer.urls')),
     path( '', views.home,name='home' ),
+    path('search/', views.search_page, name='search_page'),
     path('api/collection/',include('collection.urls')),
     path('account/', Customer_page, name='customer_page'),
     path('account/profile/', Customer_profile_page, name='customer_profile_page'),
+    path('cart/',include('cart.urls')),
 ]
 
 

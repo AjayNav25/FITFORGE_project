@@ -145,7 +145,9 @@
             </div>
 
             <div class="search-results" id="search-results"></div>
-
+            <a href="{% url 'search_page' %}" id="search-view-all" class="search-view-all">
+               
+            </a>
         </div>
 
     </header>
@@ -302,12 +304,15 @@
 
 </body>
 <script>
+     let user = localStorage.getItem("user");
+     
     const searchToggleBtn = document.getElementById("search-toggle-btn");
     const searchOverlay = document.getElementById("search-overlay");
     const searchCloseBtn = document.getElementById("search-close-btn");
     const searchInput = document.getElementById("search-input");
     const searchResults = document.getElementById("search-results");
-
+    const searchViewAll = document.getElementById("search-view-all");
+    
     searchToggleBtn?.addEventListener("click", () => {
         searchOverlay.classList.toggle("active");
         if (searchOverlay.classList.contains("active")) {
@@ -321,10 +326,23 @@
         searchResults.innerHTML = "";
     });
 
+    searchInput?.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+            const query = searchInput.value.trim();
+            if (query) {
+                window.location.href = `{% url 'search_page' %}?q=${encodeURIComponent(query)}`;
+            }
+        }
+    });
+
     let searchTimeout;
     searchInput?.addEventListener("input", () => {
         clearTimeout(searchTimeout);
         const query = searchInput.value.trim();
+
+        if (searchViewAll) {
+            searchViewAll.href = `{% url 'search_page' %}?q=${encodeURIComponent(query)}`;
+        }
 
         if (!query) {
             searchResults.innerHTML = "";
@@ -338,16 +356,32 @@
                     const products = data.data || [];
 
                     if (products.length === 0) {
+                        
                         searchResults.innerHTML = `<p class="search-result-empty">No products found.</p>`;
                         return;
                     }
                     
+                   searchViewAll.innerText =' View all results'
+
                     searchResults.innerHTML = products.slice(0,4)
                         .map((product) => {
                             console.log(`product length ${product}`);
                             const image = product.images?.[0]?.image || "/static/images/no-image.jpg";
                             const finalPrice = product.final_price;
                             const originalPrice = product.price;
+                             const priceHtml = user
+                                    ?(
+                                        finalPrice < originalPrice
+                                            ? `<p class="search-result-price">
+                                                    ₹${finalPrice}
+                                                    <s>₹${originalPrice}</s>
+                                                    (${product.discount}% off)
+                                            </p>`
+                                            : `<p class="search-result-price">
+                                                    ₹${originalPrice}
+                                            </p>`
+                                    )
+                                    : `<p class="search-result-price">Login to view price</p>`;
 
 
                             return `
@@ -355,9 +389,8 @@
                                     <img src="${image}" alt="${product.name}">
                                     <div class="search-result-info">
                                         <p class="search-result-name">${product.name}</p>
-                                        <p class="search-result-name">${product.name}</p>
-
-                                        ${
+                                        ${priceHtml}
+                                        {% comment %} ${
                                             finalPrice < originalPrice
                                             ? `<p class="search-result-price">
                                                     ₹${finalPrice}
@@ -367,7 +400,7 @@
                                             : `<p class="search-result-price">
                                                     ₹${originalPrice}
                                             </p>`
-                                        }
+                                        } {% endcomment %}
                                     </div>
                                 </a>
                             `;
@@ -377,11 +410,12 @@
                     
                 })
                 .catch((err) => console.error("Search error:", err));
+
         }, 300);
     });
 
     //Open Hide price code
-    let user = localStorage.getItem("user");
+   
     console.log("User:", user);
     if(user){
         const get_price = document.querySelectorAll(".price-box");
@@ -396,6 +430,7 @@
         pdp_actions?.forEach((actions) => {
             actions.style.display = "flex";
         });
+        
     }
 </script>
 </html>

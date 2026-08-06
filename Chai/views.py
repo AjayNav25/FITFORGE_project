@@ -25,3 +25,15 @@ def home(request):
 
 # def home(request):
 #     return render(request, 'home.html')
+
+
+def search_page(request):
+    query = request.GET.get('q', '').strip()
+
+    return render(
+        request,
+        'searchPage.html',
+        {
+            'query': query
+        }
+    )

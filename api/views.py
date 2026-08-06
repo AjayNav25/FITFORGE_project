@@ -313,3 +313,37 @@ def Product_serach(request):
             },
             status=status.HTTP_500_INTERNAL_SERVER_ERROR
         )
+
+
+
+#basic API
+@api_view(['GET'])
+def getall(request):
+    try:
+        data = Product.objects.all()
+        
+        Show_data = []
+        for d in data:
+            Show_data.append({
+                "id":d.id,
+                "name":d.name,
+                "price":d.price,
+            })
+        return Response(
+            {
+                "status":True,
+                "message":"Data get",
+                "data":Show_data
+            }
+        )
+
+    except Exception as e:
+        return Response(
+            {
+                "success":False,
+                "message":"Internal server error",
+                "error":str(e)
+            },
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR
+        )
+
