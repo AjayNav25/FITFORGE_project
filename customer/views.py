@@ -159,7 +159,8 @@ class Customer_get(APIView):
                     {
                         "status": True,
                         "message": "Login Successful",
-                        "token": generated_token
+                        "token": generated_token,
+                        "id": customer.id
                     },
                     status=status.HTTP_200_OK
                 )

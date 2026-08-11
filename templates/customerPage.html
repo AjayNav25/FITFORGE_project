@@ -65,6 +65,7 @@
         if (!token) {
             window.location.href = "{% url 'customer_page' %}";
             localStorage.removeItem("user");
+            localStorage.removeItem("customer_id");
             return;
         }
         
@@ -88,11 +89,15 @@
 
                     if (data.message === "Invalid or expired token") {
                         localStorage.removeItem("token");
+                        localStorage.removeItem("user");
+                        localStorage.removeItem("customer_id");
                         window.location.href = "{% url 'customer_page' %}";
                     }
 
                     return;
                 }
+
+                localStorage.setItem("customer_id", data.data.id);
 
                 document.getElementById("accName").textContent = data.data.name;
                 document.getElementById("accEmail").textContent = data.data.emial;
@@ -108,7 +113,8 @@
 
         document.getElementById("logoutBtn").addEventListener("click", function () {
             localStorage.removeItem("token");
-             localStorage.removeItem("user");
+            localStorage.removeItem("user");
+            localStorage.removeItem("customer_id");
             window.location.href = "{% url 'customer_page' %}";
         });
 

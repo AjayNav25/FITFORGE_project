@@ -211,6 +211,7 @@
                 <button
                     type="button"
                     class="btn btn-black pd-add-btn"
+                    data-product-id="{{ product.id }}"
                 >
                     ADD TO CART
                 </button>
@@ -388,6 +389,47 @@
                 qtyInput.value = value;
 
             });
+
+        });
+
+
+        // ADD TO CART
+
+        var addBtn = document.querySelector('.pd-add-btn');
+
+        addBtn?.addEventListener('click', function () {
+
+            var customerId = localStorage.getItem('customer_id');
+
+            if (!customerId) {
+                window.location.href = "{% url 'customer_page' %}";
+                return;
+            }
+
+            addBtn.disabled = true;
+
+            fetch("{% url 'cart_create' %}", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    user: customerId,
+                    product: addBtn.dataset.productId,
+                    qty: qtyInput.value
+                })
+            })
+                .then(function (res) { return res.json(); })
+                .then(function (data) {
+                    addBtn.disabled = false;
+                    addBtn.textContent = data.status ? 'ADDED' : 'ADD TO CART';
+                    if (data.status) {
+                        setTimeout(function () {
+                            addBtn.textContent = 'ADD TO CART';
+                        }, 1500);
+                    }
+                })
+                .catch(function () {
+                    addBtn.disabled = false;
+                });
 
         });
 

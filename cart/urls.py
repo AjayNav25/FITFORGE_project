@@ -1,6 +1,9 @@
 from django.urls import path
-from .views import cart_home,cart_create
+from .views import cart_home,cart_create,cart_delete,cart_get,delete_cart_item
 urlpatterns =[
     path("home",cart_home.as_view(),name="cart_home"),
     path("create",cart_create.as_view(),name="cart_create"),
+    path("delete/<int:pk>",cart_delete.as_view(),name="cart_delete"),
+    path("get/<int:pk>",cart_get.as_view(),name="cart_get"),
+    path('item/get/<int:pk>',delete_cart_item.as_view(),name="delete_cart_item"),
 ]

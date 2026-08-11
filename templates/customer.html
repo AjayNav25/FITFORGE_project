@@ -196,6 +196,7 @@
                         setMessage(messageEl, data.message, false);
                         localStorage.setItem("token", data.token);
                         localStorage.setItem("user", true);
+                        localStorage.setItem("customer_id", data.id);
                         window.location.href = "{% url 'customer_profile_page' %}";
                     } else {
                         setMessage(messageEl, data.message, true);

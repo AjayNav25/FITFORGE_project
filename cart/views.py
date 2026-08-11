@@ -5,7 +5,8 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from customer.models import Customer
-from .serializers import cartItemSerializer
+from api.models import Product
+from .serializers import cartItemSerializer,CartSerializer
 from .models import Cart,cartItem
 class cart_home(APIView):
     def get(self,request):
@@ -30,8 +31,9 @@ class cart_create(APIView):
     def post(self,request):
 
         try:
-            
             user_id = request.data["user"]
+            product_id = request.data["product"]
+            quantity = request.data["qty"]
             serializer = cartItemSerializer(data=request.data)
             
             if serializer.is_valid():
@@ -42,22 +44,50 @@ class cart_create(APIView):
                 #get_cart = Cart.objects.get(user_id= user_id)
 
                 get_cart = Cart.objects.filter(user_id= user_id).first()
+                if get_cart:
+                    print(f"Cart data {get_cart}")
+                else:
+                    get_cart = Cart.objects.create(user=user)
+                    print(f"New Cart created: {get_cart}")
+                
+                product = Product.objects.get(id=product_id)
+                print(f"Product get...{product}")
+                cart_item = cartItem.objects.filter(
+                    cart=get_cart,
+                    product=product
+                ).first()
 
+                if cart_item:
+                    cart_item.quantity += int(quantity)
+                    cart_item.save()
 
-                print(f"Cart data {get_cart}")
+                    message = "Product quantity updated"
+                else:
+                   
+                    cart_item = cartItem.objects.create(
+                        cart=get_cart,
+                        product=product,
+                        quantity=quantity
+                    )
+
+                    message = "Product added to cart"
+               
                 # Cart.objects.create(user=user)
-
                 data = {
                     "id": user.id,
                     "name": user.name,
-                    "email": user.emial, 
-                    "phone": user.phone
+                    "email": user.emial,
+                    "phone": user.phone,
+                    "cart_id": get_cart.id,
+                    "product_id": product.id,
+                    "quantity": cart_item.quantity
                 }
+
                 return Response(
 
                 {
                     "status":True,
-                    "message":"Success fully",
+                    "message":message,
                     "data":data
                 }
             )
@@ -76,6 +106,12 @@ class cart_create(APIView):
                 status=status.HTTP_404_NOT_FOUND
             )
 
+        except Product.DoesNotExist:
+            return Response({
+                "status": False,
+                "message": "Product does not exist"
+            }, status=status.HTTP_404_NOT_FOUND)
+
         except Exception as e:
             return Response(
                 {
@@ -86,5 +122,117 @@ class cart_create(APIView):
             )
 
 
-# class cart_delete(APIView):
-#     def delete(self,request):
+class cart_delete(APIView):
+    def delete(self,request,pk):
+        try:
+            cart = Cart.objects.filter(user_id = pk).first()
+            print(f"Cart data {cart}")
+           
+            if not cart:
+                return Response(
+                    {
+                        "status":False,
+                        "message":"Cart Does not exist"
+                    },status=status.HTTP_404_NOT_FOUND
+                ) 
+            
+            cart.delete()
+            return Response(
+                {
+                    "status":True,
+                    "message":"Delete successfully"
+                },status=status.HTTP_200_OK
+            )
+            
+        except Exception as e:
+            return Response(
+                {
+                    "status":False,
+                    "message":"Internal Server error",
+                    "error":str(e)
+                },status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+
+class cart_get(APIView):
+    def get(self,request,pk):
+        try:
+            cart = Cart.objects.filter(user_id=pk).first()
+
+            if not cart:
+                return Response(
+                    {
+                        "status": False,
+                        "message": "Cart not found"
+                    },
+                    status=status.HTTP_404_NOT_FOUND
+                )
+            print(f"Cart data....{cart.id}")
+            data = {
+                "id" :cart.id,
+               
+            }
+           
+            cart_item = cartItem.objects.filter(cart_id=cart.id)
+
+            print(f"Cart Item data: {cart_item}")
+
+            serializer = cartItemSerializer(
+                cart_item,
+                many=True
+            )
+            
+
+            return Response(
+                {
+                    "status":True,
+                    "message":"Data Get Successfully",
+                    "data":serializer.data
+                }
+            )
+
+        except Exception as e:
+            return Response(
+                {
+                    "status":False,
+                    "message":"Internal Server Error",
+                    "error":str(e)
+                },status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+
+class delete_cart_item(APIView):
+    def delete(self,request,pk):
+        try:
+            cart_item = cartItem.objects.filter(product_id=pk)
+            print(f"cart_item {cart_item}")
+            serializer = cartItemSerializer(
+                cart_item,
+                many=True
+            )
+            if not cart_item:
+                return Response(
+                    {
+                        "status":False,
+                        "message":"data not found",
+                    },status=status.HTTP_404_NOT_FOUND
+                ) 
+            print(f"serializer....   {serializer.data}")
+            return Response(
+                {
+                    "status":True,
+                    "message":"data get",
+                    "data":serializer.data
+                }
+            ) 
+            
+        except Exception as e:
+            return Response(
+                {
+                    "status":False,
+                    "message":"Internal Server Error",
+                    "error":str(e)
+                },status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+    
