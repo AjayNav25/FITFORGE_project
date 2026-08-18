@@ -529,22 +529,24 @@
         if (!item) return;
 
         if (e.target.closest(".cart-drawer-trash")) {
+            const trashBtn = e.target.closest(".cart-drawer-trash");
+            trashBtn.disabled = true;
 
-            console.log("Clicked item ID:", itemId);
-            console.log("Current cart items:", currentCartItems);
-
-            const filteredItems = currentCartItems.filter((i) => {
-                console.log("Checking item:", i);
-                console.log("Item ID:", i.id);
-                console.log("Clicked ID:", itemId);
-                console.log("Keep item:", i.id !== itemId);
-
-                return i.id !== itemId;
-            });
-
-            console.log("Filtered cart items:", filteredItems);
-
-            renderCartDrawer(filteredItems);
+            fetch(`/cart/item/delete/${itemId}`, { method: "DELETE" })
+                .then((res) => res.json())
+                .then((data) => {
+                    if (!data.status) {
+                        console.error("Cart item delete error:", data.message);
+                        trashBtn.disabled = false;
+                        return;
+                    }
+                    const filteredItems = currentCartItems.filter((i) => i.id !== itemId);
+                    renderCartDrawer(filteredItems);
+                })
+                .catch((err) => {
+                    console.error("Cart item delete error:", err);
+                    trashBtn.disabled = false;
+                });
 
             return;
         }
@@ -708,3 +710,37 @@
     }
 </script>
 </html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

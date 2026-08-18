@@ -204,28 +204,25 @@ class cart_get(APIView):
 class delete_cart_item(APIView):
     def delete(self,request,pk):
         try:
-            cart_item = cartItem.objects.filter(product_id=pk)
-            print(f"cart_item {cart_item}")
-            serializer = cartItemSerializer(
-                cart_item,
-                many=True
-            )
+            cart_item = cartItem.objects.filter(pk=pk).first()
+
             if not cart_item:
                 return Response(
                     {
                         "status":False,
-                        "message":"data not found",
+                        "message":"Cart item not found",
                     },status=status.HTTP_404_NOT_FOUND
-                ) 
-            print(f"serializer....   {serializer.data}")
+                )
+
+            cart_item.delete()
+
             return Response(
                 {
                     "status":True,
-                    "message":"data get",
-                    "data":serializer.data
-                }
-            ) 
-            
+                    "message":"Cart item deleted successfully"
+                },status=status.HTTP_200_OK
+            )
+
         except Exception as e:
             return Response(
                 {

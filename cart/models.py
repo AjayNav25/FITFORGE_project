@@ -23,6 +23,24 @@ class cartItem(models.Model):
 
 
 
+class Order(models.Model):  
+    user = models.ForeignKey(
+        Customer, 
+        on_delete=models.SET_NULL, 
+        null=True,
+        blank=True
+        )
+    cart = models.ForeignKey(
+        Cart,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True
+        )
+    created_at = models.DateTimeField(auto_now_add=True) 
+    orderdate = models.DateTimeField()
+    status = models.CharField(max_length=50,default='pending')
+
+
 
 
 
