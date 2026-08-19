@@ -66,3 +66,6 @@ class cartItemSerializer(serializers.ModelSerializer):
             "image",
             "quantity"
         ]
+
+
+class OrderSerializer(serializers.ModelSerializer):

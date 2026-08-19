@@ -41,6 +41,27 @@ class Order(models.Model):
     status = models.CharField(max_length=50,default='pending')
 
 
+class Orderitem(models.Model):
+    order = models.ForeignKey(
+        Order,
+        on_delete = models.SET_NULL,
+        null = True,
+        blank = True,
+    )
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.SET_NULL,
+        null = True,
+        blank = True,
+        )
+    quantity = models.PositiveIntegerField(default=1)
+    prince =  models.PositiveIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+
+
 
 
 

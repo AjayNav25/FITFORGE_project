@@ -54,6 +54,7 @@ urlpatterns = [
     path('account/', Customer_page, name='customer_page'),
     path('account/profile/', Customer_profile_page, name='customer_profile_page'),
     path('cart/',include('cart.urls')),
+    path('document/',include('documents.urls')),
 ]
 
 
