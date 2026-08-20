@@ -3,9 +3,10 @@ from django.shortcuts import render
 from django.http import HttpResponse
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework import status
+from rest_framework import status , generics
 from customer.models import Customer
 from api.models import Product
+from api.serializers import ProductSerializer
 from .serializers import cartItemSerializer,CartSerializer
 from .models import Cart,cartItem
 class cart_home(APIView):
@@ -233,3 +234,17 @@ class delete_cart_item(APIView):
             )
 
     
+    
+    
+    
+# generics   API
+
+class ProductDetails(generics.GenericAPIView):
+    queryset = Product.objects.all()
+    serializer_class = ProductSerializer
+    
+    def get(self,request):
+        product = self.get_queryset()
+        serializer = self.get_serializer(product,many=True)
+        
+        return Response(serializer.data)

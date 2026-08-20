@@ -68,4 +68,4 @@ class cartItemSerializer(serializers.ModelSerializer):
         ]
 
 
-class OrderSerializer(serializers.ModelSerializer):
+# class OrderSerializer(serializers.ModelSerializer):
