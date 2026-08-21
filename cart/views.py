@@ -9,6 +9,11 @@ from api.models import Product
 from api.serializers import ProductSerializer
 from .serializers import cartItemSerializer,CartSerializer
 from .models import Cart,cartItem
+import requests
+
+from django.conf import settings
+
+
 class cart_home(APIView):
     def get(self,request):
         try:
@@ -248,3 +253,149 @@ class ProductDetails(generics.GenericAPIView):
         serializer = self.get_serializer(product,many=True)
         
         return Response(serializer.data)
+    
+    
+    
+
+
+
+class CancelOrderView(APIView):
+
+    def post(self, request):
+
+        order_id = request.data.get("order_id")
+
+        if not order_id:
+            return Response(
+                {
+                    "success": False,
+                    "message": "order_id is required"
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        shopify_order_id = f"gid://shopify/Order/{order_id}"
+
+        query = """
+        mutation OrderCancel(
+            $orderId: ID!
+            $restock: Boolean!
+            $reason: OrderCancelReason!
+        ) {
+            orderCancel(
+                orderId: $orderId
+                restock: $restock
+                reason: $reason
+            ) {
+                job {
+                    id
+                    done
+                }
+
+                orderCancelUserErrors {
+                    field
+                    message
+                    code
+                }
+            }
+        }
+        """
+
+        variables = {
+            "orderId": shopify_order_id,
+            "restock": True,
+            "reason": "CUSTOMER"
+        }
+
+        payload = {
+            "query": query,
+            "variables": variables
+        }
+
+        headers = {
+            "X-Shopify-Access-Token": settings.SHOPIFY_ACCESS_TOKEN,
+            "Content-Type": "application/json"
+        }
+
+        shopify_url = (
+            f"{settings.SHOPIFY_STORE_URL}/"
+            f"admin/api/{settings.SHOPIFY_API_VERSION}/graphql.json"
+        )
+
+        try:
+
+            response = requests.post(
+                shopify_url,
+                json=payload,
+                headers=headers,
+                timeout=30
+            )
+
+            response.raise_for_status()
+
+            data = response.json()
+
+            # GraphQL errors
+            if data.get("errors"):
+                return Response(
+                    {
+                        "success": False,
+                        "message": "Shopify GraphQL error",
+                        "errors": data["errors"]
+                    },
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+            result = data.get("data", {}).get("orderCancel")
+
+            if not result:
+                return Response(
+                    {
+                        "success": False,
+                        "message": "Invalid Shopify response"
+                    },
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+            # Shopify mutation errors
+            errors = result.get("orderCancelUserErrors", [])
+
+            if errors:
+                return Response(
+                    {
+                        "success": False,
+                        "message": "Order cancellation failed",
+                        "errors": errors
+                    },
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+            return Response(
+                {
+                    "success": True,
+                    "message": "Order cancelled successfully",
+                    "job": result.get("job")
+                },
+                status=status.HTTP_200_OK
+            )
+
+        except requests.exceptions.Timeout:
+
+            return Response(
+                {
+                    "success": False,
+                    "message": "Shopify API request timed out"
+                },
+                status=status.HTTP_504_GATEWAY_TIMEOUT
+            )
+
+        except requests.exceptions.RequestException as e:
+
+            return Response(
+                {
+                    "success": False,
+                    "message": "Shopify API request failed",
+                    "error": str(e)
+                },
+                status=status.HTTP_502_BAD_GATEWAY
+            )

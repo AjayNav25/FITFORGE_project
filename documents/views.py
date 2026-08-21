@@ -1,10 +1,24 @@
+
+import os
+import zipfile
+
 from django.shortcuts import render
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework import status
+
+from django.core.files.base import ContentFile
+from django.core.files.storage import default_storage
+
+from rest_framework import status, generics, mixins
 
 from django.http import HttpResponse
-from .serializers import  DocumentsSerializer
+from .models import DocumentLibrary, DocumentInformation
+from .serializers import (
+    DocumentsSerializer,
+    DocumentZipUploadSerializer,
+    DocumentLibrarySerializer,
+    DocumentInformationSerializer,
+)
 
 class Document_Home(APIView):
     def get(self,request):
@@ -63,4 +77,49 @@ class CreateDocument(APIView):
                     "error":str(e)
 
                 },status = status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+            
+            
+class DocumentUploadView(generics.GenericAPIView):
+    serializer_class = DocumentZipUploadSerializer
+    
+    def post(self, request, *args, **kwargs):
+
+        try:
+            serializer = self.get_serializer(data=request.data)
+
+            if not serializer.is_valid():
+                print("VALIDATION ERROR:", serializer.errors)
+
+                return Response(
+                    {
+                        "success": False,
+                        "errors": serializer.errors,
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            
+            zip_file = serializer.validated_data["zip_file"]
+            with zipfile.ZipFile(zip_file) as z:
+                print(z.namelist())
+   
+            print("VALID DATA:", zip_file)
+            return Response(
+                {
+                    "success": True,
+                    "message": "Successfully done"
+                },
+                status=status.HTTP_200_OK,
+            )
+
+        except Exception as e:
+            print("ERROR:", repr(e))
+
+            return Response(
+                {
+                    "success": False,
+                    "message": str(e),
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
